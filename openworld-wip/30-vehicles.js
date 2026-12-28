@@ -104,7 +104,8 @@ const ve_keep=()=>{if(D.kind!="foot"&&D.fuel!==undefined&&!(ve_st.cur&&ve_st.cur
 /* the pointer goes away once the player has arrived */ve_flag=()=>{ve_st.track=OW.trackId};
 /* ---- borrow a car from the street ---- */
 /* taxi, van, box truck and rescue van drive like their twin but keep their own body */
-const ve_twin=id=>(OW.trafVeh||{})[id]||id,VE_NM={taxi:"Taxi",van:"Van",box:"Box truck",rescue:"Rescue van"},ve_nm=p=>VE_NM[p.look&&p.look.skin]||vDef(p.id).n;
+const ve_twin=id=>(OW.trafVeh||{})[id]||id,VE_NM={taxi:"Taxi",van:"Van",box:"Box truck",rescue:"Rescue van"};
+OW.vehName=()=>VE_NM[ve_st.cur&&ve_st.cur.look&&ve_st.cur.look.skin];
 {const mk=makeVehicle;makeVehicle=function(id,L,lite){const g=mk(id,L,lite),k=L&&L.skin,T=k&&TT[TI[k]],pr=k&&proxies[k+"0"];if(!T||!pr)return g;for(const c of g.children)c.visible=false;const b=new THREE.InstancedMesh(pr.clone(),trafM,1);b.setMatrixAt(0,new THREE.Matrix4());b.setColorAt(0,C(L.main));b.castShadow=b.receiveShadow=true;g.add(b);Object.assign(g.userData,{len:T.L,wid:T.w,hei:T.h});return g}}
 const ve_ok=o=>!o.hide&&!o.parked==(o.st=="drive")&&(o.st=="park"||o.st=="drive"&&o.v<.8&&!o.sv||o.st=="body"&&!o.burnt&&!o.body&&Math.cos(o.rl)>.8)&&!(o.burnt||o.fire>0)&&o.hp>TT[o.t].hp*.2;
 const ve_car=()=>{let b=null;for(const o of TRAF.list){const dx=P.pos.x-o.x,dz=P.pos.z-o.z;if(dx>8||dx<-8||dz>8||dz<-8||Math.abs(P.pos.y-o.y)>2||o.hide||o.st=="off"||o.burnt||o.fire>0||o.body||o.sv||o.st=="drive"&&o.v>.8||Math.cos(o.rl)<.8||VIX[ve_twin(TT[o.t].id)]===undefined)continue;const s=Math.sin(o.yaw),c=Math.cos(o.yaw),d=Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-o.w/2),Math.max(0,Math.abs(dx*s+dz*c)-o.L/2));if(d<2&&(!b||d<b[0]))b=[d,o]}return b&&b[1]};

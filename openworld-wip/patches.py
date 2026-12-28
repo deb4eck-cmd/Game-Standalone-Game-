@@ -35,4 +35,5 @@ P=[
 # J is the quest journal, siren and tipping bed are on B
 ('if(e.code=="KeyJ")special()','if(e.code=="KeyB")special()'),
 ('horn, reset, lights, siren</span><b>H, R, L, J</b>','horn, reset, lights, siren</span><b>H, R, L, B</b>'),
+('textContent=D.def.n+(w?','textContent=(OW.vehName&&OW.vehName()||D.def.n)+(w?'),
 ]

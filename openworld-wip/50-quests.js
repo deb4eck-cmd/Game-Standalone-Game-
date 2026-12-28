@@ -230,7 +230,7 @@ const qu_bits=n=>{let c=0;for(;n;n>>=1)c+=n&1;return c};
 /* the right shop from the shops module, or a small street stall when there is none. The stall also stands beside the door, so the step can always be done */
 function qu_shop(s){if(s.pos)return s.pos;let b=null;for(const k in OW.SHOPS||{}){const o=OW.SHOPS[k];if(o&&o.x!==undefined&&s.shop.test(k+" "+(o.n||"")+" "+(o.kind||"")+" "+(o.icon||""))){const d=Math.hypot(o.x-s.at[0],o.z-s.at[1]);if(!b||d<b[0])b=[d,o]}}const o=b?qu_snap(b[1].x,b[1].z):qu_snap(...s.at);return s.pos=o}
 function qu_shopSpot(R,s,label,act){const p=qu_shop(s);R.spots.push(OW.addSpot({x:p[0],z:p[1],y:p[2],r:2.4,pri:-.2,dyn:1,label,when:()=>qu_R===R,act}))}
-OW.on("buy",()=>{if(qu_R&&(qu_R.s.k=="buy"||qu_R.s.k=="wear"))qu_R.bought=1});
+OW.on("buy",id=>{const s=qu_R&&qu_R.s,I=OW.ITEMS||{};if(!s)return;if(s.k=="buy"&&(I[s.item]?id==s.item:!!I[id])||s.k=="wear"&&!I[id]&&!VIX[id]&&!/^(own|fuel$|repair$|heal$)/.test(id))qu_R.bought=1});
 /* passengers get in or out at a stop */
 function qu_board(R,s){if(R.pas&&!R.pas.go){const m=R.pas,c=Math.cos(P.yaw),n=Math.sin(P.yaw),w=D.u.wid*.5+.3;m.go=[P.pos.x+c*w,P.pos.z-n*w];m.max=6;m.end=()=>{R.in_=1;tone(240,.08,"square",.05,340)};return false}if(R.pas&&!R.in_){R.pas.go[0]=P.pos.x+Math.cos(P.yaw)*(D.u.wid*.5+.3);R.pas.go[1]=P.pos.z-Math.sin(P.yaw)*(D.u.wid*.5+.3);say("Boarding",.3);return false}
  if(s.off){const c=Math.cos(P.yaw),n=Math.sin(P.yaw),w=D.u.wid*.5+.8,x=P.pos.x+c*w,z=P.pos.z-n*w,m=qu_man(s.off,x,z,groundY(x,z,P.pos.y+1));const e=qu_snap(x+c*14,z-n*14);m.go=[e[0],e[1]];m.max=9}if(s.fx=="sing")[523,587,659,784,880,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.42,"sine",.12,f*1.02),i*210));return true}
