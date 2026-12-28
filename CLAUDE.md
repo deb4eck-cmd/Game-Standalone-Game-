@@ -15,4 +15,4 @@
 
 ## Stand: Open World 2.0 (fertig, eingebaut)
 - Quellen und Tests in `openworld-wip/` (README dort lesen). Aenderungen in den Teilen machen, dann neu bauen, nicht direkt in `index.html`.
-- Artefakt: Speichername `skyrush` und kein Online-Tab, beides beibehalten.
+- Artefakt: Speichername `skyrush` beibehalten. Online-Tab bleibt drin (nutzt die Faehigkeit `room`).

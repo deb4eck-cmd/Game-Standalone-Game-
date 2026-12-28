@@ -5,8 +5,7 @@
  The game script is split by "MODULE <name>.js" banners. All modules share one scope and run in that order.
  01 core/save/planes, 02 worlds, 03 shaders, 04 terrain, 04b houses/trees/bridges/trains, 05 effects,
  06 aircraft, 07 audio, 08 rules, 09 flight, 10 menu, 11 combat, 11b crashes, 11c island map,
- 11d vehicle models, 11e driving, 11e2 traffic, 11e3 destruction, 11f jobs, 11g vehicle garage, 11i to 11q open world on foot
- (sources in openworld-wip/), 12 loop.
+ 11d vehicle models, 11e driving, 11e2 traffic, 11e3 destruction, 11f jobs, 11g vehicle garage, 12 loop.
  Saves to localStorage key "standalonegame".
 --><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
@@ -3078,15 +3077,33 @@ const netLib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=doc
 function netMenu(){if(tab=="Online"&&!$("menu").hidden&&$("menu").classList.contains("main"))menu()}
 function netTell(t){ROOMS.msg=t;if(D.on&&G.playing)say(t,2.4);netMenu()}
 /* ---- opening and closing ---- */
-function netOff(msg=""){ROOMS.try_++;const p=ROOMS.peer;clearInterval(ROOMS.timer);clearTimeout(ROOMS.wait);ROOMS.st="off";ROOMS.peer=ROOMS.up=null;ROOMS.host=false;ROOMS.names={};ROOMS.cons.clear();for(const k in ROOMS.rem)netDrop(k);if(p)try{p.destroy()}catch(e){}netTell(msg)}
+function netOff(msg=""){ROOMS.try_++;const p=ROOMS.peer;clearInterval(ROOMS.timer);clearTimeout(ROOMS.wait);ROOMS.st="off";ROOMS.peer=ROOMS.up=null;ROOMS.host=false;ROOMS.names={};ROOMS.meKey=ROOMS.hostKey=undefined;ROOMS.cons.clear();for(const k in ROOMS.rem)netDrop(k);if(p)try{p.destroy()}catch(e){}netTell(msg)}
 const NETERR={"peer-unavailable":"No open room with this code.","browser-incompatible":"This browser cannot play online.",network:"The connection service cannot be reached. Try again in a moment.","server-error":"The connection service cannot be reached. Try again in a moment.","socket-error":"The connection service cannot be reached. Try again in a moment."};
 async function netStart(host,code){if(ROOMS.st!="off")return;const me=++ROOMS.try_;ROOMS.st="wait";ROOMS.msg="Connecting";ROOMS.host=host;ROOMS.code=host?netCode():code;netMenu();ROOMS.wait=setTimeout(()=>{if(me==ROOMS.try_&&ROOMS.st=="wait")netOff("No connection. Check the code, or try another network, for example without the school or hotel Wi-Fi.")},20000);
+ if(netCl())return netRoom(host,me);
  try{await netLib()}catch(e){if(me==ROOMS.try_)netOff("The online part could not be loaded.");return}if(me!=ROOMS.try_)return;
  const p=ROOMS.peer=host?new Peer(NET_PRE+ROOMS.code,window.NET_OPT||{}):new Peer(window.NET_OPT||{});
  p.on("error",e=>{if(me!=ROOMS.try_)return;if(e.type=="unavailable-id"&&host&&ROOMS.st=="wait"){netOff();netStart(true);return}if(ROOMS.st=="on")return;netOff(NETERR[e.type]||"The connection failed. Try again.")});
  p.on("disconnected",()=>{/* only the introduction service is gone, players stay linked */if(me==ROOMS.try_&&ROOMS.st=="on"&&host)setTimeout(()=>{if(me==ROOMS.try_&&p.disconnected&&!p.destroyed)p.reconnect()},4000)});
  p.on("open",()=>{if(me!=ROOMS.try_||ROOMS.st!="wait")return;if(host){ROOMS.slot=0;ROOMS.names={0:netPick()};netOn()}else{const c=ROOMS.up=p.connect(NET_PRE+ROOMS.code,{serialization:"json",reliable:false});c.on("open",()=>{ROOMS.seen=performance.now()});c.on("data",m=>{if(me==ROOMS.try_)netFromHost(m)});c.on("close",()=>{if(me==ROOMS.try_)netOff(ROOMS.st=="on"?"The room was closed.":"Could not join the room.")})}});
  if(host)p.on("connection",c=>{if(me!=ROOMS.try_)return c.close();c.on("open",()=>{if(me!=ROOMS.try_)return c.close();if(c.serialization!="json"||ROOMS.cons.size>=NET_MAX-1){c.send({t:"full"});setTimeout(()=>c.close(),600);return}let s=1;while(ROOMS.names[s]!==undefined)s++;ROOMS.names[s]=netPick();ROOMS.cons.set(s,{c,seen:performance.now(),n:0});c.on("data",m=>netFromGuest(s,c,m));c.on("close",()=>netGone(s,c));netList();netTell(netName(ROOMS.names[s])+" joined")})})}
+/* ---- the same rooms inside a claude.ai page: everyone keeps their pose in their presence ---- */
+const netCl=()=>!!(window.claude&&window.claude.use);
+async function netRoom(host,me){let r=null;try{const all=await window.claude.use("room");if(me!=ROOMS.try_)return;if(all)r=await all.join("sr-"+ROOMS.code.toLowerCase())}catch(e){r=null}
+ if(me!=ROOMS.try_){if(r)r.leave().catch(()=>{});return}
+ if(!r)return netOff("Online is not available here. Everyone needs to be signed in and invited to this page.");
+ ROOMS.room=r;ROOMS.peer={destroy:()=>{ROOMS.room=null;r.leave().catch(()=>{})}};ROOMS.my=netPick();ROOMS.joined=performance.now();ROOMS.hostSeen=0;ROOMS.meKey=undefined;clearInterval(ROOMS.timer);ROOMS.timer=setInterval(netRoomTick,66);netRoomTick()}
+function netRoomTick(){const r=ROOMS.room;if(!r||ROOMS.st=="off")return;const now=performance.now(),host=ROOMS.host;r.presence({g:1,h:host?1:0,n:ROOMS.my,p:netPose()}).catch(()=>{});
+ const all=r.peers(),mine=all.find(q=>q.sameTab),others=all.filter(q=>!q.sameTab&&q.presence&&q.presence.g===1&&Number.isInteger(q.presence.n)&&q.presence.n>=0&&q.presence.n<256),hq=others.find(q=>q.presence.h===1);
+ if(!mine)return;if(host||hq)ROOMS.hostSeen=now;
+ if(ROOMS.st=="wait"){if(!host&&!hq){if(now-ROOMS.joined>6000)netOff("No open room with this code.");return}if(!host&&others.length>=NET_MAX)return netOff("This room is full.")}
+ else if(!host&&now-ROOMS.hostSeen>6000)return netOff("The room was closed.");
+ const N={[mine.peer]:ROOMS.my};for(const q of others.slice(0,NET_MAX-1))N[q.peer]=q.presence.n;
+ const old=ROOMS.names,keys=Object.keys(N),changed=keys.join()!=Object.keys(old).join();ROOMS.names=N;ROOMS.meKey=mine.peer;ROOMS.hostKey=host?mine.peer:hq?hq.peer:ROOMS.hostKey;
+ for(const k in ROOMS.rem)if(N[k]===undefined)netDrop(k);
+ if(ROOMS.st=="wait"){ROOMS.slot=host?0:others.length;clearTimeout(ROOMS.wait);ROOMS.st="on";ROOMS.msg="";netMenu()}
+ else if(changed){for(const k in N)if(old[k]===undefined)netTell(netName(N[k])+" joined");for(const k in old)if(N[k]===undefined)netTell(netName(old[k])+" left");netMenu()}
+ for(const q of others)if(N[q.peer]!==undefined){const p=netCheck(q.presence.p);if(p)netTake(q.peer,p)}}
 function netPick(){const used=Object.values(ROOMS.names);let n;do n=crypto.getRandomValues(new Uint8Array(1))[0];while(used.includes(n));return n}
 function netOn(){clearTimeout(ROOMS.wait);ROOMS.st="on";ROOMS.msg="";clearInterval(ROOMS.timer);ROOMS.timer=setInterval(netSend,66);netMenu()}
 function netGone(s,c){const q=ROOMS.cons.get(s);if(!q||q.c!=c)return;ROOMS.cons.delete(s);const n=ROOMS.names[s];delete ROOMS.names[s];netDrop(s);try{c.close()}catch(e){}netList();netTell(netName(n)+" left")}
@@ -3123,8 +3140,8 @@ function netSpot(){if(ROOMS.st!="on"||!ROOMS.slot||!D.v)return;if(D.kind=="train
 /* ---- menu page ---- */
 VIEW.Online=()=>{const note=`<p class="hint">Devices link up directly, so the person who opens the room and the people who join can find out each other's IP address. Give the code only to people you know. A free service called PeerJS introduces the devices. There are no accounts, passwords, typed names or chat.</p>`,m=ROOMS.msg?`<p class="nmsg" role="status">${ROOMS.msg}</p>`:"";
  if(ROOMS.st=="wait")return`<h2>Play together</h2><p role="status">Connecting, this can take a few seconds.</p>${btn("net:leave","Cancel")}`;
- if(ROOMS.st=="on"){const v=vDef(vsel_());return`<p class="hint">Room code</p><div class="ncode">${ROOMS.code}</div>${btn("net:share","Send invite link")}${m}<div class="list">${Object.entries(ROOMS.names).map(([s,n])=>`<div class="nrow"><b>${netName(n)}</b><span>${+s==ROOMS.slot?"you":+s==0?"opened the room":""}</span>${ROOMS.host&&+s?btn("net:kick:"+s,"Remove"):""}</div>`).join("")}</div>${btn("vgo","Explore with "+v.n,0,0,"go")}${btn("tab:Vehicles","Choose another vehicle")}${btn("net:leave",ROOMS.host?"Close the room":"Leave the room")}<p class="hint">${netCount()} of ${NET_MAX} players. You see each other drive, sail and fly. Traffic, weather, damage and jobs stay separate on each device.${ROOMS.host?" The room is open as long as you keep the game open.":""}</p>`}
- return`<h2>Play together</h2><p class="hint">Open a private room and send the code to your friends, or join theirs. Up to ${NET_MAX} players.</p>${m}${ROOMS.want?"":btn("net:make","Create a room",0,0,"go")}<div class="row njoin"><input id="ncode" maxlength="6" placeholder="Code" aria-label="Room code" value="${ROOMS.want}" autocomplete="off" autocapitalize="characters" spellcheck="false">${btn("net:join","Join room",0,0,ROOMS.want?"go":"")}</div>${ROOMS.want?btn("net:make","Create my own room"):""}${note}`};
+ if(ROOMS.st=="on"){const v=vDef(vsel_());return`<p class="hint">Room code</p><div class="ncode">${ROOMS.code}</div>${netCl()?`<p class="hint">Friends open this page, choose Online, type the code and press Join room.</p>`:btn("net:share","Send invite link")}${m}<div class="list">${Object.entries(ROOMS.names).map(([s,n])=>`<div class="nrow"><b>${netName(n)}</b><span>${ROOMS.meKey!==undefined?s==ROOMS.meKey?"you":s==ROOMS.hostKey?"opened the room":"":+s==ROOMS.slot?"you":+s==0?"opened the room":""}</span>${ROOMS.host&&+s?btn("net:kick:"+s,"Remove"):""}</div>`).join("")}</div>${btn("vgo","Explore with "+v.n,0,0,"go")}${btn("tab:Vehicles","Choose another vehicle")}${btn("net:leave",ROOMS.host?"Close the room":"Leave the room")}<p class="hint">${netCount()} of ${NET_MAX} players. You see each other drive, sail and fly. Traffic, weather, damage and jobs stay separate on each device.${ROOMS.host?" The room is open as long as you keep the game open.":""}</p>`}
+ return`<h2>Play together</h2><p class="hint">Open a private room and send the code to your friends, or join theirs. Up to ${NET_MAX} players.</p>${m}${ROOMS.want?"":btn("net:make","Create a room",0,0,"go")}<div class="row njoin"><input id="ncode" maxlength="6" placeholder="Code" aria-label="Room code" value="${ROOMS.want}" autocomplete="off" autocapitalize="characters" spellcheck="false">${btn("net:join","Join room",0,0,ROOMS.want?"go":"")}</div>${ROOMS.want?btn("net:make","Create my own room"):""}${netCl()?`<p class="hint">Friends can join when this page is shared with them and they are signed in. There are no passwords, typed names or chat.</p>`:note}`};
 function netClick(a,b){if(a=="make"){ROOMS.want="";netStart(true)}else if(a=="join"){const c=($("ncode").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");ROOMS.want="";if(!/^[A-HJ-NP-Z2-9]{6}$/.test(c)){ROOMS.msg="The code has six letters or digits.";menu()}else netStart(false,c)}
  else if(a=="leave"){if(ROOMS.host)for(const[,q]of ROOMS.cons)netTo(q.c,{t:"bye"});else if(ROOMS.up)netTo(ROOMS.up,{t:"bye"});const me=ROOMS.try_;ROOMS.st="off";clearInterval(ROOMS.timer);setTimeout(()=>{if(me==ROOMS.try_)netOff()},150);menu()}
  else if(a=="kick"){const q=ROOMS.cons.get(+b);if(q){netTo(q.c,{t:"bye"});setTimeout(()=>netGone(+b,q.c),150)}}

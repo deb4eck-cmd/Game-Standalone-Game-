@@ -1,0 +1,14 @@
+// two players through a stand-in for the artifact "room" capability (BroadcastChannel)
+const{chromium}=require('playwright');
+const MOCK=()=>{window.claude={use:async n=>n!=='room'?null:{join:async name=>{const ch=new BroadcastChannel(name),me='p'+Math.random().toString(36).slice(2,9),P={};let mine={},gone=false;const tell=()=>ch.postMessage({id:me,pr:mine});
+ ch.onmessage=e=>{const m=e.data;if(m.bye)delete P[m.id];else P[m.id]={pr:JSON.parse(JSON.stringify(m.pr)),t:Date.now()}};addEventListener('pagehide',()=>ch.postMessage({id:me,bye:1}));
+ return{presence:async p=>{Object.assign(mine,p);tell()},peers:()=>[{peer:me,sameTab:true,presence:mine},...Object.entries(P).map(([k,v])=>({peer:k,sameTab:false,presence:v.pr}))],leave:async()=>{gone=true;ch.postMessage({id:me,bye:1});ch.close()}}}}}};
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const c=await b.newContext({viewport:{width:640,height:420}});await c.addInitScript(MOCK);await c.addInitScript(()=>{localStorage.standalonegame||(localStorage.standalonegame=JSON.stringify({q:'low',music:false,sound:false}))});
+const err=[],mk=async()=>{const p=await c.newPage();p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()=='error')err.push(m.text().slice(0,200))});await p.goto('file://'+__dirname+'/'+(process.argv[2]||'out/all.html'));await p.waitForTimeout(3000);return p};
+const A=await mk(),B=await mk(),press=async(p,t)=>{await p.bringToFront();await p.locator('button:visible:has-text("'+t+'")').first().click({timeout:60000})},st=p=>p.evaluate(()=>[ROOMS.st,ROOMS.msg,netCount(),D.on,D.kind,Object.keys(ROOMS.rem).length,Object.values(ROOMS.rem).map(r=>r.m?r.kind+' '+r.m.visible+' '+r.m.position.toArray().map(v=>v|0):'-').join()].join(' | '));
+await press(B,'Online');await B.fill('#ncode','ZZZZZZ');await press(B,'Join room');await B.waitForTimeout(9000);console.log('wrong code',await st(B));
+await press(A,'Online');await press(A,'Create a room');await A.waitForTimeout(2000);const code=await A.locator('.ncode').innerText();console.log('A',code,await st(A));
+await B.fill('#ncode',code);await press(B,'Join room');await B.waitForTimeout(3000);console.log('B',await st(B));await B.screenshot({path:'out/n_menu.png'});
+await press(A,'Explore with');await press(B,'Explore with');await B.waitForTimeout(8000);console.log('A',await st(A));console.log('B',await st(B));await B.screenshot({path:'out/n_play.png'});
+await A.evaluate(()=>enterWorld('foot'));await A.waitForTimeout(8000);console.log('B sees foot',await st(B));
+await A.evaluate(()=>netClick('leave'));await B.waitForTimeout(10000);console.log('after close B',await st(B));console.log('after close A',await st(A));console.log('errors',err.slice(0,6));await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,600));process.exit(1)});
