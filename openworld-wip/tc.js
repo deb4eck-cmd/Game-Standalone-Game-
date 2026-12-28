@@ -1,0 +1,9 @@
+// combat: weapons, stars, police, arrest, robbery, range
+const {open}=require('./lib');(async()=>{const g=await open('out/all.html',{w:640,h:400});await g.enter('foot',{x:50,z:430,yaw:0});await g.step(1);
+await g.ev(()=>{window.sec=(t,f)=>{for(let i=0;i<t;i+=.033){D.safe=9;if(f)f();tick(.033)}}});
+for(const w of await g.ev(()=>Object.keys(OW.WEAPONS))){console.log(w,JSON.stringify(await g.ev(w=>{const W=OW.WEAPONS[w];OW.give(w,1);if(W.am)OW.give(W.am,50);const a0=OW.has(W.am);const r=OW.equip(w);sec(.5);coX.aimK=true;sec(.5);keys.KeyF=true;sec(1.2);keys.KeyF=false;return[r,OW.weapon,D.anim,D.aiming,'ammo',a0,OW.has(W.am),'heat',OW.heat]},w)));await g.shot('out/w_'+w+'.png');await g.ev(()=>{coX.aimK=false;OW.clearHeat();sec(.3)})}
+await g.ev(()=>{OW.equip(null);OW.crime(3,P.pos.x,P.pos.z,{loud:1});sec(12)});console.log('police',await g.ev(()=>[OW.heat,coX.cars.length,coX.offs.length,OW.cops&&OW.cops().length]));await g.shot('out/w_police.png');
+console.log('arrest',await g.ev(()=>{const c=S.coins;let t=0;while(t<60&&OW.heat){tick(.033);t+=.033}return[t|0,OW.heat,S.ow.co.busted,c-S.coins,[P.pos.x|0,P.pos.z|0],D.hp|0,D.kind]}));await g.step(4);await g.shot('out/w_after.png');
+console.log('escape',await g.ev(()=>{OW.crime(2,P.pos.x,P.pos.z,{loud:1});sec(2);const h=OW.heat;OW.teleport(900,300,0);let t=0;while(t<120&&OW.heat){sec(1);t++}return[h,t,OW.heat]}));
+console.log('rob',await g.ev(()=>{const o=[];for(const id of['bank',...Object.keys(OW.SHOPS)].filter(i=>OW.SHOPS[i]&&OW.canRob(i)).slice(0,2)){enterWorld('foot');sec(.5);OW.enterRoom(id);sec(.5);OW.give('pistol');OW.equip('pistol');const r=OW.rob(id);sec(1);o.push([id,r,!!OW.robbery,OW.robbery&&OW.robbery.phase,OW.spots.filter(s=>s.y>800).map(s=>s.label.call?s.label():s.label)]);window.HOLDROB=1}return o}));await g.shot('out/w_rob.png');
+console.log(g.err);await g.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,900));process.exit(1)})

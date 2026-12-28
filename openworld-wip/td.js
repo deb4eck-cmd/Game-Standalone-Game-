@@ -1,0 +1,3 @@
+const {open}=require('./lib');(async()=>{const g=await open('out/all.html',{w:640,h:400});await g.enter('foot');
+console.log(JSON.stringify(await g.ev(()=>{const sec=(t)=>{for(let i=0;i<t;i+=.033){D.safe=9;tick(.033)}},lb=o=>o&&(o.label.call?o.label():o.label);const o=[];S.ow.co.prep=1;co_prep();const q=coX.prS[0].s;OW.teleport(q.x+.6,q.z+.4);sec(.3);o.push([q.x,q.z,q.label,q.y,P.pos.toArray(),lb(OW.near),D.wreck,!!OW.modal,OW.spots.includes(q),D.chute,D.air]);sec(1);o.push(lb(OW.near),P.pos.toArray());
+const r=OW.spots.find(s=>/range|Range/.test(lb(s)));o.push(r&&[r.x,r.y,r.z,lb(r),r.r]);if(r){OW.teleport(r.x,r.z+.5);sec(.5);o.push(lb(OW.near),P.pos.toArray())}return o})));console.log(g.err);await g.shot('out/d.png');await g.close()})()

@@ -331,4 +331,5 @@ OW.on("tick",dt=>{if(!qu_live)return;if(qu_bnT>0&&(qu_bnT-=dt)<=0)$("qubn").clas
 {let t=0,to=null;const sp={get x(){return P.pos.x},get z(){return P.pos.z},r:3,pri:-.1,label:"Climb out of the water",when:()=>D.swim&&!!to,act(){const q=to;if(!q)return;P.pos.set(q[0],q[2],q[1]);P.vel.set(0,0,0);D.swim=false;D.vy=0;tone(300,.1,"triangle",.06)}};OW.on("enter",()=>{to=null;OW.addSpot(sp)});OW.on("build",()=>0);
 OW.on("tick",dt=>{t-=dt;if(t>0)return;t=.3;to=null;if(!D.swim||OW.inside)return;for(const r of[2.4,4.5,7])for(let i=0;i<8;i++){const a=i*Math.PI/4,x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r,y=groundY(x,z,12);if(y>1.2&&y<9&&OW.canStand(x,z,y)){to=[x,z,y];return}}})}
 /* ---- for the other parts of the open world ---- */
+OW.questsDone=()=>qu_Q.filter(q=>qu_s().done[q.id]).length+(qu_s().jobs||0);
 OW.quests={list:qu_Q,people:qu_C,def:qu_def,start:qu_start,track:qu_track,drop:qu_drop,again:qu_again,step:qu_step,offer:w=>qu_talk(w),marks:qu_marks,open:qu_open,percent:qu_pct,coins:()=>[qu_s().coins.length,qu_CN.length],state:()=>qu_R,active:()=>Object.keys(qu_s().act)};
