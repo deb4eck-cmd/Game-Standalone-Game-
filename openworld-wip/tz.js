@@ -1,0 +1,9 @@
+// real start through the menu, real time, old save, touch
+const {open}=require('./lib');const{chromium}=require('playwright');(async()=>{for(const touch of[false,true]){const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const c=await b.newContext({viewport:{width:900,height:600},hasTouch:touch,isMobile:touch});const p=await c.newPage(),err=[];p.on('pageerror',e=>err.push((e.stack||e.message).slice(0,300)));p.on('console',m=>m.type()=='error'&&err.push(m.text().slice(0,200)));
+await p.addInitScript(()=>{if(!localStorage.standalonegame)localStorage.setItem('standalonegame',JSON.stringify({coins:1234,q:'low',owned:[0,1],veh:{own:['coupe','jetski'],sel:'coupe'}}))});await p.goto('file://'+__dirname+'/out/all.html');await p.waitForSelector('#load',{state:'detached',timeout:50000});await p.waitForTimeout(800);
+const nav=await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim()).slice(0,20));console.log(nav.join('|'));
+const press=async s=>{const l=p.locator(s).first();touch?await l.tap():await l.click()};
+await press('button:visible:has-text("World")');await p.waitForTimeout(500);await press('[data-x="vfoot"]:visible');await p.waitForTimeout(7000);console.log(await p.evaluate(()=>[D.on,D.kind,G.playing,S.coins,S.owned.length,P.pos.toArray().map(v=>v|0).join()]));
+if(!touch){await p.keyboard.down('KeyW');await p.waitForTimeout(2500);await p.keyboard.up('KeyW');console.log('walked',await p.evaluate(()=>P.pos.z.toFixed(1)))}else{await press('#dbtns [data-p="a"]')}
+await p.screenshot({path:'out/z'+(+touch)+'.png'});await p.waitForTimeout(300);
+console.log('flight',await p.evaluate(()=>{leaveWorld&&leaveWorld();return[D.on,typeof startFlight]}),err);await b.close()}})().catch(e=>{console.log('FAIL',e.message.slice(0,900));process.exit(1)})

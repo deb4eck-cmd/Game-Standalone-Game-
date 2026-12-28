@@ -1,0 +1,7 @@
+// world views with numbers, touch screen
+const {open}=require('./lib');(async()=>{const g=await open('out/all.html',{w:1024,h:700,touch:true});await g.enter('foot',{x:50,z:510,yaw:0});await g.step(9);await g.shot('out/t_foot.png');
+await g.ev(()=>{window.sec=t=>{for(let i=0;i<t;i+=.033){D.safe=9;tick(.033)}};window.cnt=()=>{R.info.autoReset=false;R.info.reset();tick(.016);present();const r=[R.info.render.calls,R.info.render.triangles];R.info.autoReset=true;return r}});
+const V=[['plaza',50,520,0],['park',-100,275,0],['beach',420,850,2],['harbour',50,770,3.14],['road',50,700,0],['lake',-330,-430,1],['desert',1500,-900,1],['summit',-4,-1516,2]];
+for(const[n,x,z,y]of V){const r=await g.ev(([x,z,y])=>{OW.teleport(x,z,y);sec(1.5);const t=performance.now();for(let i=0;i<30;i++)tick(.033);return[...cnt(),'ms/tick '+((performance.now()-t)/30).toFixed(1),[P.pos.x|0,P.pos.y|0,P.pos.z|0]]},[x,z,y]);console.log(n,r.join());await g.shot('out/v_'+n+'.png')}
+await g.ev(()=>{hour=TOD.Night;S.tod='Night';S.wx='Rain';updateSky(0,true);OW.teleport(50,430,0);sec(3)});await g.shot('out/v_night.png');
+await g.ev(()=>{OW.teleport(50,522,0);OW.summon('coupe',{quiet:1});sec(.5);const p=OW.parked[0];if(p)OW.enterVeh(p);sec(1)});await g.shot('out/t_car.png');console.log(await g.ev(()=>[D.id,[...document.querySelectorAll('#dbtns [data-p]')].map(b=>b.dataset.p)]),g.err);await g.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,900));process.exit(1)})

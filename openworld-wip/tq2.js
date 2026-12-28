@@ -1,0 +1,4 @@
+// all graphics levels: shader errors in city, at night, in a shop, in rain
+const {open}=require('./lib');const q=process.argv[2];(async()=>{const g=await open('out/all.html',{q,w:480,h:300});const e=[];g.p.on('console',m=>m.type()=='error'&&e.push(m.text().slice(0,300)));await g.ev(()=>{window.sec=t=>{for(let i=0;i<t;i+=.033){D.safe=9;tick(.033)}}});await g.enter('foot');await g.step(9);await g.shot('out/q_'+q+'.png');
+for(const[x,z]of[[-100,275],[1500,-900],[-600,1300],[-4,-1516],[-1050,-960]]){await g.ev(([x,z])=>{OW.teleport(x,z,1);sec(1)},[x,z]);await g.shot('out/tmp'+q+'.png')}
+await g.ev(()=>{S.wx='Rain';hour=TOD.Night;S.tod='Night';updateSky(0,true);OW.teleport(50,430,0);sec(3)});await g.shot('out/tmp'+q+'.png');await g.ev(()=>{OW.enterRoom('cafe');sec(1)});await g.shot('out/tmp'+q+'.png');console.log(q,e,g.err,await g.ev(()=>S.q));await g.close()})()

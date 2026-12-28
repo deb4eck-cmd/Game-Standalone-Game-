@@ -1,0 +1,7 @@
+// old game: node to.js part parts   every vehicle in and out, every job starts
+const {open}=require('./lib');const[,,A,N]=process.argv;(async()=>{const g=await open('out/all.html',{q:'low',w:320,h:200});
+const L=await g.ev(()=>[...VEH.map(v=>v.id),...PLANES.map((_,i)=>'own'+i)]),J=await g.ev(()=>JOBS.map(j=>j.id));let ok=0;const bad=[];
+for(const id of L.filter((q,i)=>i%N==A)){const e0=g.err.length;const r=await g.ev(id=>{const sec=t=>{for(let i=0;i<t;i+=.033)tick(.033)};enterWorld(id);sec(.4);keys.KeyW=true;sec(1);keys.KeyW=false;if(['plane','heli'].includes(D.kind)&&!D.landed)return[D.id==id,'air'];P.vel.set(0,0,0);P.speed=0;sec(.2);const x=OW.exitVeh();sec(.4);const k=D.kind,p=OW.parked.find(p=>p.id==id);if(p){const y=p.v;p.v=0;OW.enterVeh(p)}sec(.3);return[x,k,D.id==id]},id);if(r[0]===true&&r[2]!==false&&g.err.length==e0)ok++;else bad.push([id,r,g.err.slice(e0)])}
+console.log('vehicles ok',ok,JSON.stringify(bad));ok=0;const b2=[];
+for(const id of J.filter((q,i)=>i%N==A)){const e0=g.err.length;const r=await g.ev(id=>{const sec=t=>{for(let i=0;i<t;i+=.033)tick(.033)};startJob(id);sec(5);keys.KeyW=true;sec(1.5);keys.KeyW=false;const r=[!!D.job,D.kind,OW.npcs.length];leaveWorld();enterWorld('coupe');return r},id);if(r[0]&&r[1]!='foot'&&g.err.length==e0)ok++;else b2.push([id,r,g.err.slice(e0)])}
+console.log('jobs ok',ok,JSON.stringify(b2),g.err.length);await g.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,900));process.exit(1)})

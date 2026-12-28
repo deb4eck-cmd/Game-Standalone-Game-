@@ -41,7 +41,7 @@ function wd_panMat(){if(wd_pm)return wd_pm;const t=wd_sheetTex();wd_pm=new THREE
 /* ---- ground: paving, setts, granite, lawn, gravel ... worked out per pixel ---- */
 const wd_G={slab:1,sett:2,gran:3,lawn:4,path:5,drive:6,soft:7,deck:8,brick:9,soil:10};
 const wd_gM=hook(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,envMapIntensity:.6,polygonOffset:true,polygonOffsetFactor:-1.5}),sh=>{sh.vertexShader="varying vec3 vWQ;varying float vK;varying vec3 vWN;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvWQ=(modelMatrix*vec4(position,1.)).xyz;vK=uv.x;vWN=normal;");
- sh.fragmentShader="uniform float u_wet,u_snowc,u_t;uniform sampler2D u_n;varying vec3 vWQ;varying float vK;varying vec3 vWN;float rgR,hG;vec2 rpl;\nfloat h5(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}\nvec3 bmq(vec3 n,float h){vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}\n"+sh.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+ sh.fragmentShader="uniform float u_wet,u_snowc,u_t;uniform sampler2D u_n;varying vec3 vWQ;varying float vK;varying vec3 vWN;float rgR,hG;vec2 rpl;\nfloat h5(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}\n"+sh.fragmentShader.replace("#include <common>","#include <common>\nvec3 bmq(vec3 n,float h){vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}\n").replace("#include <color_fragment>",`#include <color_fragment>
  int k=int(vK+.5);vec2 q=abs(vWN.y)<.5?vec2(vWQ.x+vWQ.z,vWQ.y):vWQ.xz;float ds=length(vViewPosition),px=length(fwidth(q)),nr=1.-smoothstep(14.,80.,ds);vec4 a=texture2D(u_n,q*.041),b=texture2D(u_n,q*.31),c2=texture2D(u_n,q*mat2(.8,.6,-.6,.8)*1.9),d2=texture2D(u_n,q*mat2(.28,.96,-.96,.28)*5.3);
  vec3 c=diffuseColor.rgb;hG=0.;rgR=.9;float gn=(h5(floor(q*60.))-.5)*(1.-smoothstep(.006,.025,px)),st=0.,pdk=1.;
  if(k==1){vec2 g=q/.5;vec2 f=abs(fract(g)-.5);float w=px/.5,jo=smoothstep(.485-w,.497,max(f.x,f.y))*(1.-smoothstep(.12,.5,w));c*=.86+.22*h5(floor(g))*(1.-smoothstep(.3,.9,w))+.14*(b.g-.4)+gn*.25;c*=1.-jo*.55;hG=-jo*.006;st=smoothstep(.70,.74,texture2D(u_n,q*.9+floor(g)*.13).b)*nr;c*=1.-st*.18;}
@@ -134,7 +134,7 @@ let wd_RI=null;const wd_XP=[],wd_m4=new THREE.Matrix4(),wd_qt=new THREE.Quaterni
 const wd_pmx=q=>wd_m4.compose(wd_ps.set(q.x,q.y,q.z),wd_qt.setFromAxisAngle(wd_up,q.r),wd_sc.set(q.w,q.h,1));
 /* light thrown back by streets and walls takes the blue out of the shade */
 const wd_warm=C(0xffe2bc),wd_wc=new THREE.Color();
-function wd_light(day){const l=fill.color,m=(l.r+l.g+l.b)/3;wd_wc.copy(wd_warm).multiplyScalar(m*1.15);l.lerp(wd_wc,.62*day);fill.groundColor.lerp(wd_wc.copy(wd_warm).multiplyScalar(.42),.5*day);fill.intensity+=.42*day*(1-wx.dark*.3)}
+function wd_light(day){const l=fill.color,m=(l.r+l.g+l.b)/3;wd_wc.copy(wd_warm).multiplyScalar(m*1.15);l.lerp(wd_wc,.62*day);fill.groundColor.lerp(wd_wc.copy(wd_warm).multiplyScalar(.42),.5*day);fill.intensity+=.42*day*(1-wx.dark*.3)+(D.kind=="foot"?1.7*(1-day):0)}
 
 /* ================= small things: one list per 100 m square, merged when somebody comes near, thrown away far behind ================= */
 const wd_CELL=new Map(),wd_WAT=[],wd_GR=[];
