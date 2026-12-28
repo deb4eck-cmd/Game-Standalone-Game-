@@ -13,7 +13,6 @@
 - Vorhandene Fahrzeuge, Maps und Funktionen nie löschen. Vor großen Änderungen Stand sichern.
 - Keinen Pull Request ohne ausdrückliche Bitte.
 
-## Stand: Open World 2.0 (unfertig)
-- `index.html` ist noch ohne Open World 2.0.
-- Die neuen Teile liegen im Zweig `claude/eager-hamilton-uidzhj`, Ordner `openworld-wip/` (dort README mit offenen Punkten).
-- Als Nächstes: offene Fehler beheben, Teile 10, 20, 50, 60, 80 prüfen, alles zusammen testen, dann `index.html` und Artefakt aktualisieren.
+## Stand: Open World 2.0 (fertig, eingebaut)
+- Quellen und Tests in `openworld-wip/` (README dort lesen). Aenderungen in den Teilen machen, dann neu bauen, nicht direkt in `index.html`.
+- Artefakt: Speichername `skyrush` und kein Online-Tab, beides beibehalten.
