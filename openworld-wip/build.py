@@ -10,7 +10,7 @@ def ap(f):
         n=s.count(a)
         if n!=1: sys.exit(f'{os.path.basename(f)}: found {n} times: {a[:110]!r}')
         s=s.replace(a,b)
-ap(here+'/patches.py');ap(here+'/patches-online.py');ap(here+'/patches-planes.py')
+ap(here+'/patches.py');ap(here+'/patches-online.py');ap(here+'/patches-planes.py');ap(here+'/patches-weapons.py')
 code=open(here+'/00-core.js',encoding='utf-8').read()
 for m in mods:
     m=os.path.abspath(m);p=os.path.join(os.path.dirname(m),'patches-'+os.path.basename(m)[:-3]+'.py')
