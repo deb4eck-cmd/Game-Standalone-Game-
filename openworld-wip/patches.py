@@ -32,4 +32,7 @@ P=[
 ('if(own?!PLANES[+own[1]]||p[2]!="own"+ +own[1]:!Object.prototype.hasOwnProperty.call(VIX,p[2]))return null;const L=p[3];if(','if(own?!PLANES[+own[1]]||p[2]!="own"+ +own[1]:p[2]!="foot"&&!Object.prototype.hasOwnProperty.call(VIX,p[2]))return null;const L=p[3];if(p[2]=="foot"){if(!OW.lookOk(L))return null}else if('),
 ('const v=vDef(id),q=g=>VLOOK[g][1][L[NETLK.indexOf(g)]][2]','if(id=="foot")return L;const v=vDef(id),q=g=>VLOOK[g][1][L[NETLK.indexOf(g)]][2]'),
 ('g.visible=!!show;r.p=g.position;','g.visible=!!show;r.p=g.position;if(r.kind=="foot")OW.poseHuman(g,{anim:v>5.2?"sprint":v>2.6?"run":v>.25?"walk":g.position.y<.6&&terrY(g.position.x,g.position.z)<-.6?"swim":"idle",speed:v,vy:0,act:null},dt);'),
+# J is the quest journal, siren and tipping bed are on B
+('if(e.code=="KeyJ")special()','if(e.code=="KeyB")special()'),
+('horn, reset, lights, siren</span><b>H, R, L, J</b>','horn, reset, lights, siren</span><b>H, R, L, B</b>'),
 ]
