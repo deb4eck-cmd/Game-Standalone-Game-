@@ -1,0 +1,2 @@
+// city by day, evening, night and in rain
+const {open}=require('./lib');(async()=>{const o=process.argv[2].split(',');const g=await open('out/all.html',{w:800,h:500,q:'high',save:{tod:o[0],wx:o[1]}});await g.enter('foot',{x:50,z:300,yaw:0});await g.step(1.5);const p=await g.ev(()=>P.pos.toArray());await g.look('out/ni_'+o[0]+'.png',[p[0]+4,p[1]+3,p[2]],[p[0]+25,p[1]+14,p[2]-60],65);console.log(o,g.err);await g.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,500));process.exit(1)})

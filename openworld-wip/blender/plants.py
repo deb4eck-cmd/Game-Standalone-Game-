@@ -57,6 +57,15 @@ if kind=="grass":
         x=u(-.85,.85);h=u(.86,1.04);b=u(-.14,.14);z=u(0,.3);P=[V((x+b*(k/9)**2,-.55+h*k/9,z)) for k in range(10)];stick(P,.005,.003,.5)
         for k in range(22):
             t=.72+.28*k/22;j=min(8,int(t*9));p=P[j].lerp(P[j+1],t*9-j);leaf(p,V(((1 if k%2 else -1)*.45,1,u(-.3,.5))),.055,.009,u(.6,.8))
+if kind=="flower":
+    W,H=512,512
+    for i in range(26):leaf(V((u(-.45,.45),-1,u(-.3,0))),V((u(-.6,.6),1,u(-.2,.3))),u(.35,.75),u(.02,.035),.20)
+    for i in range(17):
+        x=u(-.82,.82);h=u(.75,1.75);p0=V((x*.45,-1,0));T=V((x,-1+h,u(0,.4)));P=[p0.lerp(T,k/8)+V((-.10*math.sin(k/8*3.1)*(1 if x>0 else -1),0,0)) for k in range(9)];stick(P,.012,.008,.20)
+        leaf(P[3],V((u(-1,1),.8,.2)),.24,.03,.22);ax=V((u(-.45,.45),u(-.1,.6),1)).normalized();n=9;r=u(.105,.15);s=ax.cross(V((0,1,0))).normalized();t=s.cross(ax)
+        for k in range(n):a=k/n*math.tau+x;leaf(T,s*math.cos(a)+t*math.sin(a)+ax*u(.12,.3),r,r*.27,u(.72,.9),ax)
+        for k in range(26):
+            a=k*2.4;q=math.sqrt(k/26)*r*.3;leaf(T+ax*(.03-q*.3)+(s*math.cos(a)+t*math.sin(a))*q,ax+s*u(-.4,.4),.022,.008,.5)
 if kind=="palm":
     pts=[V((-1+1.96*i/14,.0,.10*math.sin(i/14*3))) for i in range(15)];stick(pts,.022,.005,.42)
     for i in range(78):

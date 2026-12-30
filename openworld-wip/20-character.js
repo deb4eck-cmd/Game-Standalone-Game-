@@ -261,11 +261,11 @@ float chn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(
 `+sh.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
 float mt=floor(vCm.y+.5),px=length(fwidth(vBp)),nr1=1.-smoothstep(.0006,.0022,px),nr2=1.-smoothstep(.004,.02,px),hgt=0.;
 if(mt<.5){float n=chn(vBp*vec3(420.));diffuseColor.rgb*=1.+(n-.5)*.10*nr1;hgt=n*.00012*nr1;}
-else if(mt<1.5){float w=sin(vBp.y*2600.)*sin((vBp.x+vBp.z)*2600.),f=chn(vBp*vec3(26.,15.,26.));hgt=w*.00006*nr1+f*.0032*nr2;diffuseColor.rgb*=.92+.16*f;}
-else if(mt<2.5){float w=sin((vBp.y+vBp.x+vBp.z)*2300.),f=chn(vBp*vec3(30.,20.,30.));hgt=w*.00010*nr1+f*.0030*nr2;diffuseColor.rgb*=(.88+.22*f)*(1.+w*.10*nr1);}
+else if(mt<1.5){float w=sin(vBp.y*2600.)*sin((vBp.x+vBp.z)*2600.),f=mix(chn(vBp*vec3(26.,15.,26.)),1.-abs(chn(vec3(vBp.x*17.+vBp.y*9.,vBp.y*23.-abs(vBp.x)*15.,vBp.z*17.))*2.-1.),.55);hgt=w*.00006*nr1+f*.0056*nr2;diffuseColor.rgb*=.86+.22*f;}
+else if(mt<2.5){float w=sin((vBp.y+vBp.x+vBp.z)*2300.),f=mix(chn(vBp*vec3(30.,20.,30.)),1.-abs(chn(vec3(vBp.x*19.,vBp.y*27.,vBp.z*19.+vBp.y*8.))*2.-1.),.5);hgt=w*.00010*nr1+f*.0050*nr2;diffuseColor.rgb*=(.88+.22*f)*(1.+w*.10*nr1);}
 else if(mt<3.5){float f=chn(vBp*vec3(38.,26.,38.)),g=chn(vBp*300.);hgt=f*.0011*nr2+g*.00012*nr1;}
 else if(mt<4.5){float f=chn(vec3(vBp.x*330.,vBp.y*46.,vBp.z*330.));hgt=f*.0011*nr2;diffuseColor.rgb*=mix(1.,.62+.76*f,nr2);}
-else if(mt<5.5){float w=abs(sin((vBp.x+vBp.z)*520.)),v=abs(sin(vBp.y*430.+w*1.2)),f=chn(vBp*vec3(20.,13.,20.));hgt=(w*.5+v*.3)*.0007*nr1+f*.0040*nr2;diffuseColor.rgb*=.90+.18*f-.06*nr1*(1.-w);}
+else if(mt<5.5){float w=abs(sin((vBp.x+vBp.z)*520.)),v=abs(sin(vBp.y*430.+w*1.2)),f=chn(vBp*vec3(20.,13.,20.));hgt=(w*.5+v*.3)*.0007*nr1+f*.0055*nr2;diffuseColor.rgb*=.90+.18*f-.06*nr1*(1.-w);}
 `).replace("#include <roughnessmap_fragment>","float roughnessFactor=vCm.x;").replace("#include <metalnessmap_fragment>","float metalnessFactor=mt>5.5&&mt<6.5?.85:0.;")
  .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
 {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),qa=cross(sy,normal),qb=cross(normal,sx);float dt=dot(sx,qa)*faceDirection;vec3 gr=sign(dt)*(dFdx(hgt)*qa+dFdy(hgt)*qb);normal=normalize(abs(dt)*normal-gr);}`)
